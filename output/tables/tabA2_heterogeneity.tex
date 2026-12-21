@@ -1,0 +1,21 @@
+{
+\def\sym#1{\ifmmode^{#1}\else\(^{#1}\)\fi}
+\begin{tabular}{l*{2}{c}}
+\toprule
+                &\multicolumn{1}{c}{(1)}&\multicolumn{1}{c}{(2)}\\
+                &\multicolumn{1}{c}{Landless}&\multicolumn{1}{c}{Electricity}\\
+\midrule
+Govt primary pupil X 2018&    0.139\sym{***}&    0.194\sym{***}\\
+                &  (0.037)         &  (0.031)         \\
+\addlinespace
+Govt primary X 2018 X landless&   -0.004         &                  \\
+                &  (0.040)         &                  \\
+\addlinespace
+Govt primary X 2018 X electricity 2015&                  &   -0.100\sym{***}\\
+                &                  &  (0.033)         \\
+\midrule
+2015 mean       &    0.104         &    0.104         \\
+Observations    &    9,208         &    9,208         \\
+\bottomrule
+\end{tabular}
+}
