@@ -29,12 +29,29 @@ gen byte nongovt_primary = inrange(class_2018, 1, 5)  & enrolled_2017 & nongovt_
 gen byte govt_secondary  = inrange(class_2018, 6, 10) & enrolled_2017 & govt_school
 gen byte stipend_child   = inlist(5, b2_12a, b2_12b)
 
+** saving the pupil-level file for the stipend coverage table and figure
+preserve
+keep if enrolled_2017 & inrange(class_2018, 1, 12)
+gen byte school_level = .
+replace school_level = 1 if inrange(class_2018, 1, 5)   & govt_school
+replace school_level = 2 if inrange(class_2018, 1, 5)   & nongovt_school
+replace school_level = 3 if inrange(class_2018, 6, 10)  & govt_school
+replace school_level = 4 if inrange(class_2018, 6, 10)  & nongovt_school
+replace school_level = 5 if inrange(class_2018, 11, 12) & (govt_school | nongovt_school)
+label define school_level 1 "Govt primary" 2 "Non-govt primary" 3 "Govt secondary" ///
+    4 "Non-govt secondary" 5 "Higher secondary"
+label values school_level school_level
+keep a01 mid_b2 class_2018 govt_school nongovt_school school_level stipend_child
+save "$data/pupils_child_2018.dta", replace
+restore
+
 ** collapsing to one row per household
 collapse (max) has_govt_primary    = govt_primary    ///
                has_nongovt_primary = nongovt_primary ///
                has_govt_secondary  = govt_secondary  ///
                has_stipend         = stipend_child   ///
-         (sum) n_govt_primary      = govt_primary, by(a01)
+         (sum) n_govt_primary      = govt_primary    ///
+               n_stipend           = stipend_child, by(a01)
 
 save "$data/pupils_2018.dta", replace
 
@@ -75,7 +92,7 @@ replace round = 3 if missing(round)
 keep if a01 == floor(a01)
 duplicates report a01 round
 
-** top-coding phone counts after looking at the upper tail
+** setting phone counts above 10 to 10
 tabstat q_20, by(round) statistics(n mean p50 p99 max)
 gen n_phones = min(q_20, 10) if !missing(q_20)
 label variable n_phones "Working mobile phones"
@@ -105,7 +122,7 @@ save "$data/mfs_panel.dta", replace
 **-------------------- Women's phone use, remittances and savings --------------------
 
 foreach r in 2 3 {
-    ** women's own phone and its use for financial transactions
+    ** adding women's own phone and its use for financial transactions
     use a01 we7b_11 we7b_13_1 we7b_13_2 we7b_13_3 using "${women_r`r'}", clear
     gen byte woman_owns_phone = we7b_11 == 1 if !missing(we7b_11)
     gen byte woman_phone_fin  = inlist(2, we7b_13_1, we7b_13_2, we7b_13_3)
@@ -113,7 +130,7 @@ foreach r in 2 3 {
     gen round = `r'
     save "$data/women_phone_r`r'.dta", replace
 
-    ** remittances received and the channel used
+    ** adding remittances received and the channel used
     use a01 v2_01 v2_06 v2_07 using "${remit_r`r'}", clear
     gen byte any_remit    = v2_01 == 1
     gen byte remit_mobile = v2_01 == 1 & v2_07 == 10
@@ -122,7 +139,7 @@ foreach r in 2 3 {
     gen round = `r'
     save "$data/remit_r`r'.dta", replace
 
-    ** savings held by any member
+    ** adding savings held by any member
     use a01 e06 using "${saving_r`r'}", clear
     collapse (sum) savings = e06, by(a01)
     gen byte any_savings = savings > 0
@@ -152,6 +169,7 @@ foreach v in div_name District_Name {
     replace `v' = proper(strtrim(itrim(`v')))
 }
 destring Village, gen(village_id) force
+egen div_id = group(div_name)
 
 ** keeping the nationally representative sample, round 1 type 2
 keep if hh_type == 2
@@ -161,7 +179,7 @@ foreach f in pupils_2018 children_2018 migrants_2018 land_2015 {
     merge m:1 a01 using "$data/`f'.dta", keep(master match) nogenerate
 }
 foreach v in has_govt_primary has_nongovt_primary has_govt_secondary ///
-             has_stipend n_govt_primary has_child_5_12 has_migrant land_owned_2015 {
+             has_stipend n_govt_primary n_stipend has_child_5_12 has_migrant land_owned_2015 {
     replace `v' = 0 if missing(`v')
 }
 
@@ -180,6 +198,13 @@ foreach v in remit_amount savings {
 }
 gen log_remit   = ln(1 + remit_amount)
 gen log_savings = ln(1 + savings)
+label variable woman_owns_phone "Woman owns a phone"
+label variable woman_phone_fin  "Woman uses phone for money"
+label variable any_remit        "Any remittance"
+label variable remit_mobile     "Remittance by mobile"
+label variable remit_amount     "Remittances, Tk"
+label variable any_savings      "Any savings"
+label variable savings          "Savings, Tk"
 
 ** keeping households seen in both rounds
 bysort a01: gen n_rounds = _N
@@ -204,7 +229,8 @@ label variable post_migrant         "International migrant X 2018"
 label variable has_govt_primary     "Govt primary pupil"
 
 ** building the dose, baseline wealth trends and household groups
-gen byte post_dose = post * min(n_govt_primary, 3)
+gen byte post_dose  = post * min(n_govt_primary, 3)
+gen byte post_nstip = post * min(n_stipend, 3)
 forvalues d = 1/3 {
     gen byte post_n`d' = post * (min(n_govt_primary, 3) == `d')
 }
@@ -213,7 +239,8 @@ gen post_elec_2015 = post * elec_2015
 gen post_log_land  = post * ln(1 + land_owned_2015)
 bysort a01: egen phone_both = min(any_phone)
 gen byte landless = land_owned_2015 < 50
-label variable post_dose "No. of govt primary pupils X 2018"
+label variable post_dose  "No. of govt primary pupils X 2018"
+label variable post_nstip "No. of stipend receivers X 2018"
 label variable post_n1   "1 pupil"
 label variable post_n2   "2 pupils"
 label variable post_n3   "3+ pupils"
@@ -236,7 +263,7 @@ local did_fe   absorb(a01 village_id#round) vce(cluster village_id)
 local controls post_child_5_12 post_migrant
 local groups   post_govt_primary post_nongovt_primary post_govt_secondary
 
-** Table 2 and Figure 3. main difference-in-differences
+** Table 2 and Figure 2. main difference-in-differences
 eststo m1: reghdfe any_mfs   post_govt_primary `controls', `did_fe'
 eststo m2: reghdfe any_mfs   `groups' `controls', `did_fe'
 eststo m3: reghdfe bkash     `groups' `controls', `did_fe'
@@ -256,12 +283,19 @@ foreach y in woman_owns_phone woman_phone_fin any_remit remit_mobile log_remit a
     eststo x`i': reghdfe `y' `groups' `controls', `did_fe'
 }
 
-** Figure 4. dose response by number of government primary pupils
+** Table A8. phones and electricity as outcomes, electricity as a placebo
+eststo ph1: reghdfe any_phone   `groups' `controls', `did_fe'
+eststo ph2: reghdfe n_phones    `groups' `controls', `did_fe'
+eststo ph3: reghdfe electricity `groups' `controls', `did_fe'
+
+** Table 5. dose response by number of government primary pupils and stipend receivers
 eststo dose: reghdfe any_mfs post_n1 post_n2 post_n3 post_nongovt_primary post_govt_secondary ///
     `controls', `did_fe'
+eststo dose_int: reghdfe any_mfs post_dose `controls' if has_govt_primary == 1, `did_fe'
+eststo nstip: reghdfe any_mfs post_nstip post_nongovt_primary post_govt_secondary `controls', `did_fe'
 
 ** adding the 2015 outcome mean to each model and saving it
-foreach m in m1 m2 m3 m4 r1 r2 r3 r4 r5 x1 x2 x3 x4 x5 x6 dose {
+foreach m in m1 m2 m3 m4 r1 r2 r3 r4 r5 x1 x2 x3 x4 x5 x6 ph1 ph2 ph3 dose dose_int nstip {
     estimates restore `m'
     summarize `e(depvar)' if e(sample) & round == 2, meanonly
     estadd scalar base_mean = r(mean)
@@ -289,11 +323,29 @@ foreach g in "landless == 1" "landless == 0" "elec_2015 == 0" "elec_2015 == 1" {
     eststo g`i': reghdfe any_mfs `groups' `controls' if `g', `did_fe'
 }
 
-foreach m in h1 h2 g1 g2 g3 g4 {
+** Table A5. other fixed effects, controls and clustering
+eststo alt1: reghdfe any_mfs `groups' `controls', absorb(a01 round) vce(cluster village_id)
+eststo alt2: reghdfe any_mfs `groups' `controls', absorb(a01 div_id#round) vce(cluster village_id)
+eststo alt3: reghdfe any_mfs `groups', `did_fe'
+eststo alt4: reghdfe any_mfs `groups' `controls', absorb(a01 village_id#round) vce(cluster a01)
+
+** Table A6. dropping one division at a time
+levelsof div_id, local(div_ids)
+foreach d of local div_ids {
+    eststo lodo_`d': reghdfe any_mfs `groups' `controls' if div_id != `d', `did_fe'
+}
+
+foreach m in h1 h2 g1 g2 g3 g4 alt1 alt2 alt3 alt4 {
     estimates restore `m'
     summarize any_mfs if e(sample) & round == 2, meanonly
     estadd scalar base_mean = r(mean)
     estimates save "$data/est_`m'", replace
+}
+foreach d of local div_ids {
+    estimates restore lodo_`d'
+    summarize any_mfs if e(sample) & round == 2, meanonly
+    estadd scalar base_mean = r(mean)
+    estimates save "$data/est_lodo_`d'", replace
 }
 
 ** Table A3. balance in 2015 between treated and other households

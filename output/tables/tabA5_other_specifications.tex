@@ -1,0 +1,21 @@
+{
+\def\sym#1{\ifmmode^{#1}\else\(^{#1}\)\fi}
+\begin{tabular}{l*{5}{c}}
+\toprule
+                &\multicolumn{1}{c}{(1)}&\multicolumn{1}{c}{(2)}&\multicolumn{1}{c}{(3)}&\multicolumn{1}{c}{(4)}&\multicolumn{1}{c}{(5)}\\
+                &\multicolumn{1}{c}{Main}&\multicolumn{1}{c}{Round FE}&\multicolumn{1}{c}{Division by round FE}&\multicolumn{1}{c}{No controls}&\multicolumn{1}{c}{Household clusters}\\
+\midrule
+Govt primary pupil X 2018&    0.135\sym{***}&    0.145\sym{***}&    0.144\sym{***}&    0.212\sym{***}&    0.135\sym{***}\\
+                &  (0.024)         &  (0.023)         &  (0.023)         &  (0.018)         &  (0.023)         \\
+\addlinespace
+Non-govt primary pupil X 2018&   -0.042         &   -0.024         &   -0.028         &    0.022         &   -0.042         \\
+                &  (0.029)         &  (0.029)         &  (0.028)         &  (0.025)         &  (0.028)         \\
+\addlinespace
+Govt secondary pupil X 2018&    0.028         &    0.015         &    0.021         &    0.043         &    0.028         \\
+                &  (0.045)         &  (0.044)         &  (0.044)         &  (0.045)         &  (0.043)         \\
+\midrule
+2015 mean       &    0.104         &    0.104         &    0.104         &    0.104         &    0.104         \\
+Observations    &    9,208         &    9,208         &    9,208         &    9,208         &    9,208         \\
+\bottomrule
+\end{tabular}
+}

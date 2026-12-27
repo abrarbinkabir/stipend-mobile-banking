@@ -1,0 +1,27 @@
+{
+\def\sym#1{\ifmmode^{#1}\else\(^{#1}\)\fi}
+\begin{tabular}{l*{3}{c}}
+\toprule
+                &\multicolumn{1}{c}{(1)}&\multicolumn{1}{c}{(2)}&\multicolumn{1}{c}{(3)}\\
+                &\multicolumn{1}{c}{Pupil count groups}&\multicolumn{1}{c}{Pupil households only}&\multicolumn{1}{c}{Stipend receivers}\\
+\midrule
+1 govt primary pupil X 2018&    0.134\sym{***}&                  &                  \\
+                &  (0.024)         &                  &                  \\
+\addlinespace
+2 govt primary pupils X 2018&    0.126\sym{***}&                  &                  \\
+                &  (0.039)         &                  &                  \\
+\addlinespace
+3+ govt primary pupils X 2018&    0.261\sym{**} &                  &                  \\
+                &  (0.132)         &                  &                  \\
+\addlinespace
+No. of govt primary pupils X 2018&                  &    0.022         &                  \\
+                &                  &  (0.033)         &                  \\
+\addlinespace
+No. of stipend receivers X 2018&                  &                  &    0.090\sym{***}\\
+                &                  &                  &  (0.011)         \\
+\midrule
+2015 mean       &    0.104         &    0.082         &    0.104         \\
+Observations    &    9,208         &    3,040         &    9,208         \\
+\bottomrule
+\end{tabular}
+}
