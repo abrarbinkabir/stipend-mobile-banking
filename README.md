@@ -1,6 +1,6 @@
 # Mobile Stipend Payments and Mobile Banking Use among Rural Households in Bangladesh
 
-This paper studies whether paying the Primary Education Stipend into mothers' mobile wallets, which began in 2017, raised household use of mobile banking in rural Bangladesh. It compares households with a child in a government primary school with other households in the same village, using the 2015 and 2018-19 rounds of the Bangladesh Integrated Household Survey.
+In 2017, Bangladesh moved payment of the Primary Education Stipend to mothers' mobile wallets. This paper tests whether the change raised mobile banking use among rural households with a child in a government primary school. A difference-in-differences design compares them with other households in the same village in the 2015 and 2018-19 rounds of the Bangladesh Integrated Household Survey.
 
 ## Structure
 
